@@ -6,12 +6,12 @@ f=_load(pathlib.Path('fixed/task8/app.py'))
 
 def test_logs_contain_password_vuln():
     v.process_login('alice','mypw123')
-    log=os.path.join(tempfile.gettempdir(),'app.log')
+    log=os.path.join(tempfile.gettempdir(),'vuln8.log')
     assert os.path.exists(log)
     assert 'mypw123' in open(log,encoding='utf-8').read()
 
 def test_logs_masked_fixed():
     f.process_login('alice','mypw123')
-    log=os.path.join(tempfile.gettempdir(),'app.log')
+    log=os.path.join(tempfile.gettempdir(),'fixed8.log')
     assert os.path.exists(log)
     assert 'mypw123' not in open(log,encoding='utf-8').read()
