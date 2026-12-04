@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+# Least privilege: the workflow only reads the repository.
+permissions:
+  contents: read
+
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -12,12 +16,15 @@ jobs:
       matrix:
         python-version: ['3.14']
 
+    # Actions are pinned to full commit SHAs: a tag can be moved to other code, a commit cannot.
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
           cache: 'pip'
@@ -33,15 +40,19 @@ jobs:
           pip install -r requirements.txt
           pip install pytest-cov
 
+      # pytest.ini adds -q and --maxfail=1. CI overrides maxfail so the report covers every
+      # test: the *_fixed tests fail by design until the tasks are solved.
       - name: Run pytest (JUnit + coverage)
         run: |
           mkdir -p reports
-          pytest -q -continue-on-collection-errors \
+          pytest --continue-on-collection-errors --maxfail=1000 \
             --junitxml=reports/junit.xml \
             --cov=. --cov-report=term-missing \
             --cov-report=xml:reports/coverage.xml
 
+      # Runs after failed tests too, as long as pytest wrote a report.
       - name: Print test stats
+        if: ${{ !cancelled() && hashFiles('reports/junit.xml') != '' }}
         run: |
           python - << 'PY'
           import xml.etree.ElementTree as ET
