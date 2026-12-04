@@ -9,6 +9,22 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    # Propose a new release only once it has been public for 7 days: compromised releases
+    # are usually detected and pulled within days. Security updates are not delayed.
+    cooldown:
+      default-days: 7
+
+  # The task folders pin vulnerable versions on purpose (task 10 is about dependency
+  # hygiene), so Dependabot must not "fix" them. An ignore rule without update-types
+  # also stops security-update PRs; Dependabot alerts still show in the Security tab.
+  - package-ecosystem: "pip"
+    directories:
+      - "/vulnerable/*"
+      - "/fixed/*"
+    schedule:
+      interval: "weekly"
+    ignore:
+      - dependency-name: "*"
 
   # Actions in .github/workflows. They are pinned by commit SHA with the version in a
   # comment ("@<sha> # v7.0.1"); Dependabot updates both the SHA and the comment.
@@ -16,7 +32,5 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    # Propose a new release only once it has been public for 7 days: compromised releases
-    # are usually detected and pulled within days. Security updates are not delayed.
     cooldown:
-      default-days: 7
+      default-days: 7 # same reason as for pip above
