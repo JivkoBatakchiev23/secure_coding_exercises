@@ -1,18 +1,20 @@
-import pickle
+import json
 import tempfile
 from pathlib import Path
 
-# per-user temp path (portable)
-DATAFILE = Path(tempfile.gettempdir()) / "vuln_pickle.dat"
+# Separate file for the safe JSON implementation
+DATAFILE = Path(tempfile.gettempdir()) / "fixed_json.dat"
+
 
 def save(obj):
     DATAFILE.parent.mkdir(parents=True, exist_ok=True)
-    # уязвимо: записваме pickle директно
-    with open(DATAFILE, "wb") as fh:
-        fh.write(pickle.dumps(obj))
+
+    with open(DATAFILE, "w", encoding="utf-8") as fh:
+        json.dump(obj, fh)
+
 
 def load_and_use():
-    with open(DATAFILE, "rb") as fh:
-        obj = pickle.loads(fh.read())
-    # ако обектът има run(), изпълняваме го (уязвимо)
-    return obj.run() if hasattr(obj, "run") else obj
+    with open(DATAFILE, "r", encoding="utf-8") as fh:
+        obj = json.load(fh)
+
+    return obj
